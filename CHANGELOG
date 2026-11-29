@@ -1,3 +1,6 @@
+v0.1.4 (2026, November 29th)
+    * Update the vendored Zstandard from v1.5.7 to v1.6.0.
+
 v0.1.3 (2026, November 13th)
     * Revert: a zero weight is again read only when it is the first
       parameter after the token, as before v0.1.1 ("br;x=1;q=0" is
