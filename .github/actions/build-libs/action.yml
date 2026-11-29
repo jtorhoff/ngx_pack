@@ -18,7 +18,12 @@ runs:
     - id: key
       shell: bash
       run: |
-        printf 'v=%s-%s-%s\n' \
+        # The distro release too: a runner image bump brings a new
+        # compiler and CMake, and must miss rather than restore
+        # libraries the old toolchain built.
+        . /etc/os-release
+        printf 'v=%s%s-%s-%s-%s\n' \
+          "$ID" "$VERSION_ID" \
           "$(git rev-parse HEAD:deps/zstd)" \
           "$(git rev-parse HEAD:deps/brotli)" \
           "${CC:-cc}" >> "$GITHUB_OUTPUT"

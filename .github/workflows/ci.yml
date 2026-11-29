@@ -23,8 +23,8 @@ jobs:
       matrix:
         cc: [gcc, clang]
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
 
     env:
       CC: ${{ matrix.cc }}
@@ -73,8 +73,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -117,8 +117,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -182,8 +182,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -230,8 +230,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -280,8 +280,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -331,8 +331,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -456,8 +456,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -495,8 +495,8 @@ jobs:
       fail-fast: false
       matrix:
         platform:
-          - { name: linux/amd64, runner: ubuntu-24.04 }
-          - { name: linux/arm64, runner: ubuntu-24.04-arm }
+          - { name: linux/amd64, runner: ubuntu-26.04 }
+          - { name: linux/arm64, runner: ubuntu-26.04-arm }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -525,7 +525,7 @@ jobs:
     name: Type-check the Python scripts
     # One runner, as for shellcheck: pyright reads the sources and its
     # verdict does not depend on the architecture underneath.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
 
@@ -565,7 +565,7 @@ jobs:
     name: Lint the shell scripts
     # One runner is enough: shellcheck reads the scripts, so the result
     # does not depend on the architecture underneath it.
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@v4
 
@@ -600,9 +600,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Newer than the other jobs on purpose: .clang-format sets
-        # AlignFunctionDeclarations, added in clang-format 19, and
-        # 24.04 ships 18.
+        # Needs 26.04 or later: .clang-format is written for
+        # clang-format 21, which 26.04 ships.
         platform:
           - { name: linux/amd64, runner: ubuntu-26.04 }
     steps:
@@ -616,7 +615,7 @@ jobs:
       - name: Check formatting
         run: |
           # Printed so a failing run shows the version. The config
-          # needs 19 or newer; an unknown key is rejected outright
+          # needs 21 or newer; an unknown key is rejected outright
           # rather than ignored.
           clang-format --version
           # deps/ is vendored and formats to its own conventions.

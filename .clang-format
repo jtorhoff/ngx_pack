@@ -75,9 +75,10 @@
 # convention this file cannot enforce, noted here because this is
 # where someone will look for it.
 #
-# AlignFunctionDeclarations needs clang-format 19 or newer; an older
-# one rejects the key and the whole file with it, so the CI job that
-# checks formatting pins a distribution new enough to have it.
+# Written for clang-format 21. SortIncludes takes the struct form 21
+# introduced, and an older clang-format rejects the key and the whole
+# file with it, so the CI job that checks formatting pins a
+# distribution new enough to have it.
 #
 # Caveat: clang-format searches upwards from the file it is
 # formatting, so this file also covers deps/brotli. That is a
@@ -128,7 +129,7 @@ AllowAllArgumentsOnNextLine: true
 AllowAllParametersOfDeclarationOnNextLine: true
 AllowShortBlocksOnASingleLine: Never
 AllowShortFunctionsOnASingleLine: None
-AllowShortIfStatementsOnASingleLine: false
+AllowShortIfStatementsOnASingleLine: Never
 AllowShortLoopsOnASingleLine: false
 BinPackArguments: false
 BinPackParameters: OnePerLine
@@ -161,5 +162,6 @@ PenaltyBreakAssignment: 100
 PointerAlignment: Right
 QualifierAlignment: Right
 SeparateDefinitionBlocks: Leave
-SortIncludes: Never
+SortIncludes:
+  Enabled: false
 SpaceAfterCStyleCast: true
