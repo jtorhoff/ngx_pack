@@ -623,12 +623,56 @@ ngx_http_pack_brotli_deliver_buf(deliver_buf_args *const args)
 }
 
 
+typedef struct {
+    size_t window_bits;
+    off_t  content_length;
+} fit_window_args;
+
+typedef struct {
+    uint32_t window_bits;
+    /* 0 when the length is unknown: Brotli reads 0 as "no hint" and
+       guesses from the first input it is fed. */
+    uint32_t size_hint;
+} fit_window_result;
+
+/* Unlike zstd, Brotli's streaming API never narrows its window to the
+   body, so shrink it to the smallest that holds it (usable size is
+   1 << lgwin minus 16). The size hint picks the match finder; unset,
+   Brotli guesses from the first buffer, so a 5 MB file looks like
+   32 KB. Capped at 1 GiB, as Brotli caps its own guess. */
+static fit_window_result
+ngx_http_pack_brotli_fit_window(fit_window_args const *const args)
+{
+    uint32_t bits;
+
+    if (args->content_length < 0) {
+        return (fit_window_result) {
+            .window_bits = (uint32_t) args->window_bits,
+            .size_hint   = 0,
+        };
+    }
+
+    bits = BROTLI_MIN_WINDOW_BITS;
+    while (bits < args->window_bits &&
+           ((off_t) 1 << bits) - 16 < args->content_length) {
+        bits++;
+    }
+
+    return (fit_window_result) {
+        .window_bits = bits,
+        .size_hint   = (uint32_t) ngx_min(
+            args->content_length, (off_t) 1 << 30),
+    };
+}
+
+
 encoder_t *
 ngx_http_pack_brotli_encoder_create(
     ngx_http_request_t *const r, conf_t *const conf)
 {
     encoder_t          *enc;
     ngx_pool_cleanup_t *cln;
+    fit_window_result   fit;
     BROTLI_BOOL         ok;
 
     enc = ngx_pcalloc(r->pool, sizeof(*enc));
@@ -677,28 +721,48 @@ ngx_http_pack_brotli_encoder_create(
         return NULL;
     }
 
+    fit = ngx_http_pack_brotli_fit_window(&(fit_window_args) {
+        .window_bits    = conf->window_bits,
+        .content_length = conf->content_length,
+    });
+
     ok = BrotliEncoderSetParameter(
-        enc->brotli,
-        BROTLI_PARAM_LGWIN,
-        (uint32_t) conf->window_bits);
+        enc->brotli, BROTLI_PARAM_LGWIN, fit.window_bits);
     if (!ok) {
         ngx_log_error(
             NGX_LOG_ALERT,
             r->connection->log,
             0,
             "BrotliEncoderSetParameter(LGWIN, %uD) failed",
-            (uint32_t) conf->window_bits);
+            fit.window_bits);
         return NULL;
     }
 
-    ngx_log_debug2(
+    /* Only when there is one to give: setting 0 would be the same as
+       not setting it, so skip the call rather than make it. */
+    if (fit.size_hint > 0) {
+        ok = BrotliEncoderSetParameter(
+            enc->brotli, BROTLI_PARAM_SIZE_HINT, fit.size_hint);
+        if (!ok) {
+            ngx_log_error(
+                NGX_LOG_ALERT,
+                r->connection->log,
+                0,
+                "BrotliEncoderSetParameter(SIZE_HINT, %uD) failed",
+                fit.size_hint);
+            return NULL;
+        }
+    }
+
+    ngx_log_debug3(
         NGX_LOG_DEBUG_HTTP,
         r->connection->log,
         0,
         "brotli encoder instance created and configured: "
-        "quality: %i, window: %uz",
+        "quality: %i, window: %uz, size hint: %uD",
         conf->quality,
-        (size_t) 1 << conf->window_bits);
+        (size_t) 1 << fit.window_bits,
+        fit.size_hint);
 
     return enc;
 }

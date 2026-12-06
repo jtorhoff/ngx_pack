@@ -43,12 +43,10 @@ typedef enum {
 } ngx_http_pack_brotli_step_e;
 
 
-/* What the directives settle before an encoder can exist. Passed in
-   rather than read from the location configuration, so nothing here
-   knows nginx has directives at all. "window_bits" is an lg_win, not
-   a size; "content_length" is -1 when unknown and narrows nothing
-   either way, Brotli bounding its buffers by the input it is given.
- */
+/* What the directives settle, passed in so nothing here knows nginx
+   has directives. "window_bits" is an lg_win and a ceiling: a known
+   "content_length" narrows it to the body and becomes Brotli's size
+   hint; -1 (unknown) keeps the configured window. */
 typedef struct {
     ngx_int_t quality;
     size_t    window_bits;

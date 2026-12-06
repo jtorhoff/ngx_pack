@@ -29,14 +29,10 @@ Four traps worth knowing before trusting any number this prints:
     every peak here would be zero. That is the opposite of bench_corpus.py,
     whose timings need a release build - the two want different binaries.
 
-  * These are pledged-length responses, so for zstd they are a floor, not a
-    ceiling. Serving from disk gives the filter a Content-Length and zstd
-    shrinks windowLog to fit it, so a response smaller than the window costs
-    less than the window would suggest; one of unknown length pays the
-    configured window in full however small it turns out, which on a proxied
-    site is most of the traffic. Brotli does not have this second case in
-    the same way - BROTLI_PARAM_SIZE_HINT does not shrink its window - so
-    its numbers here travel further than zstd's do.
+  * These are pledged-length responses, so they are a floor, not a
+    ceiling: with a Content-Length both codecs shrink the window to the
+    body. One of unknown length pays the configured window in full however
+    small it turns out, which on a proxied site is most of the traffic.
 
   * Peak steps with the pledged length, not just the window. For zstd,
     content that fits in one 128 KB block (ZSTD_BLOCKSIZE_MAX) skips 32,768
