@@ -233,11 +233,11 @@ notes below.
 - **context**: `http`, `server`, `location`
 
 Sets the Brotli compression window `size`. Acceptable values are the same
-nine sizes `pack_zstd_window` takes, `4k` through `1m`. Unlike
-Zstandard's, this is what the encoder gets to work with regardless of the
-response's own size - Brotli bounds its own buffers by the input it is
-actually given, so naming a wide window for a small body costs nothing
-extra.
+nine sizes `pack_zstd_window` takes, `4k` through `1m`. As with Zstandard,
+the size is a ceiling: when the response's length is known, the window is
+narrowed to the smallest one that holds the body, and the length is passed
+to Brotli as a size hint. A response of unknown length gets the configured
+window in full.
 
 
 ### `pack_brotli_buffers`
@@ -314,8 +314,8 @@ or as a static file, is left alone.
 `pack_brotli_level`: Brotli's own quality axis, `0` to `11`, is narrower here
 for the same reason Zstandard's is. Measured against `script/corpus` at the
 compiled-in `16k` window: quality `0` (the default) compresses the corpus to
-409,530 bytes in 4.72 ms per request, quality `3` to 324,566 bytes in
-8.75 ms, and quality `5` to 294,725 bytes in 18.83 ms.
+409,530 bytes in 4.71 ms per request, quality `3` to 324,566 bytes in
+9.09 ms, and quality `5` to 294,725 bytes in 18.56 ms.
 
 
 `pack_brotli_window`: unlike Zstandard's, Brotli's own memory does not climb
@@ -326,6 +326,11 @@ the same shape: 409,530 bytes at `16k`, 398,026 bytes from `32k` on. Past
 `32k` this directive has nothing left to buy on the corpus measured here,
 though a body with redundancy further apart than that could still see a
 ratio gain from raising it.
+
+From quality `2` up the window does cost memory, which the narrowing to a
+known length bounds. At quality `2` with a `1m` window, the corpus peaks at
+1,893,328 bytes per request against 2,945,760 without it; at quality `5`,
+4,347,118 against 5,395,694.
 
 
 `pack_brotli_min_length` and `pack_zstd_min_length` behave identically -
