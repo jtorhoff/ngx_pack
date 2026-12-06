@@ -1,3 +1,10 @@
+v0.1.5 (2026, December 6th)
+    * Brotli narrows its window to the body when the response length is
+      known, and passes the length to the encoder as a size hint. This
+      lowers peak memory for responses smaller than the configured
+      window, and improves ratio and speed for bodies over 1 MiB at
+      levels 4 and 5.
+
 v0.1.4 (2026, November 29th)
     * Update the vendored Zstandard from v1.5.7 to v1.6.0.
     * CI runs on Ubuntu 26.04 (amd64 and arm64), and .clang-format
