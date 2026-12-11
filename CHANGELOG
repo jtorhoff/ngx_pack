@@ -1,3 +1,9 @@
+v0.1.6 (2026, December 11th)
+    * Build: adding module/filter/zstd or module/filter/brotli on its
+      own with --add-module now fails at configure time with a clear
+      message, instead of failing to link. Only the repository root is
+      a supported build.
+
 v0.1.5 (2026, December 6th)
     * Brotli narrows its window to the body when the response length is
       known, and passes the length to the encoder as a size hint. This

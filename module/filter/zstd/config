@@ -6,24 +6,30 @@
 # Copyright (C) Google Inc.
 # Copyright (C) 2026 Juri Torhoff
 
-# Either the repository root was added as the module (the top-level
-# config sources this, having set ngx_addon_name), or this directory
-# was added directly. PACK_ROOT_DIR has to reach the repository root
-# either way, since the zstd submodule lives there rather than beside
-# the sources.
+# Only the repository root can be added as the module: the top-level
+# config sources this one after setting ngx_addon_name. This filter
+# calls into the "pack" module and, for zstd, into the Brotli filter,
+# so adding this directory on its own links without them and fails.
+# Refused here instead, where the message can say what to do.
 #
 # The sources are in this same directory: the encoding's name is
 # already on the directory, so there is nothing for a further level to
-# distinguish. Each encoding is one directory carrying its own config
-# and its own sources, which is what lets the two be added
-# independently as well as together.
-if [ "$ngx_addon_name" = "ngx_pack" ]; then
-	PACK_MODULE_SRC_DIR="$ngx_addon_dir/module/filter/zstd"
-	PACK_ROOT_DIR="$ngx_addon_dir"
-else
-	PACK_MODULE_SRC_DIR="$ngx_addon_dir"
-	PACK_ROOT_DIR="$ngx_addon_dir/../../.."
+# distinguish.
+if [ "$ngx_addon_name" != "ngx_pack" ]; then
+	cat <<END
+
+$0: error: \
+add the ngx_pack repository root with --add-module, not $ngx_addon_dir.
+
+The zstd filter depends on the other modules in the repository and
+cannot be built on its own.
+
+END
+	exit 1
 fi
+
+PACK_MODULE_SRC_DIR="$ngx_addon_dir/module/filter/zstd"
+PACK_ROOT_DIR="$ngx_addon_dir"
 
 ngx_addon_name=ngx_pack_filter
 ngx_module_type=HTTP_FILTER
@@ -58,10 +64,8 @@ ZSTD_H="$PACK_ZSTD_DIR/lib/zstd.h"
 # Shared with the static module. Listed as a dependency so that
 # editing it actually rebuilds this module.
 #
-# Reached from the repository root rather than from the sources: the
-# sources are nested a level deeper than this file, and only
-# PACK_ROOT_DIR is the same distance from module/common in both
-# branches above.
+# Reached from the repository root rather than from the sources, so
+# that the path does not have to change if these sources move.
 PACK_COMMON_DIR="$PACK_ROOT_DIR/module/common"
 PACK_COMMON_H="$PACK_COMMON_DIR/ngx_http_pack_headers.h"
 PACK_HELPERS_H="$PACK_COMMON_DIR/ngx_http_pack_helpers.h"
